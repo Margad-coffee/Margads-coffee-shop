@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<title>Margad's Coffee Shop</title>
+
+<style>
+body{
+ margin:0;
+ font-family:Arial;
+ background:#f4f4f4;
+ scroll-behavior:smooth;
+}
+
+/* HEADER */
+header{
+ background:#3e2723;
+ color:white;
+ padding:15px;
+ text-align:center;
+}
+
+/* NAV */
+nav{
+ background:#5d4037;
+ padding:10px;
+ text-align:center;
+ position:sticky;
+ top:0;
+}
+nav a{
+ color:white;
+ margin:10px;
+ text-decoration:none;
+ font-weight:bold;
+}
+nav input{
+ padding:6px;
+ margin-left:20px;
+}
+
+/* SECTIONS */
+section{
+ padding:40px;
+ text-align:center;
+}
+
+/* GRID (ИЛҮҮ ГОЁ) */
+.products{
+ display:grid;
+ grid-template-columns:repeat(auto-fit, minmax(200px,1fr));
+ gap:20px;
+}
+
+/* CARD */
+.card{
+ background:white;
+ padding:10px;
+ border-radius:10px;
+ box-shadow:0 0 8px gray;
+}
+
+/* IMAGE FIX */
+.card img{
+ width:100%;
+ height:150px;
+ object-fit:cover;
+ border-radius:10px;
+}
+
+/* BUTTON */
+button{
+ padding:6px;
+ margin:3px;
+ background:brown;
+ color:white;
+ border:none;
+ cursor:pointer;
+}
+
+/* CART */
+#cart{
+ position:fixed;
+ right:0;
+ top:0;
+ width:260px;
+ height:100%;
+ background:white;
+ padding:10px;
+ overflow:auto;
+ border-left:2px solid gray;
+}
+
+footer{
+ background:#3e2723;
+ color:white;
+ text-align:center;
+ padding:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>☕ Coffee Shop</h1>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#menu">Menu</a>
+<a href="#about">About</a>
+<a href="#contact">Contact</a>
+🔍 <input id="search" placeholder="Хайх...">
+</nav>
+
+<!-- HOME -->
+<section id="home">
+<h2>Made with Hapinnes ☕</h2>
+<p>Шилдэг кофе & амттан</p>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+<h2>Menu</h2>
+<div class="products" id="products"></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+<h2>About</h2>
+<p>Бид чанартай кофе, амттангаар үйлчилдэг ☕</p>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+<h2>Contact</h2>
+<p>📍 Ulaanbaatar</p>
+<p>📞 9442-2993</p>
+</section>
+
+<!-- CART -->
+<div id="cart">
+<h3>🛒 Cart</h3>
+<ul id="cartItems"></ul>
+<h4 id="total"></h4>
+<button onclick="checkout()">Checkout</button>
+</div>
+
+<footer>© 2026 Margad's Coffee Shop</footer>
+
+<script>
+
+/* ОЛОН БАРАА */
+let products=[
+{name:"Espresso",price:7000,img:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735"},
+{name:"Americano",price:7500,img:"https://images.unsplash.com/photo-1509042239860-f550ce710b93"},
+{name:"Latte",price:8000,img:"https://images.unsplash.com/photo-1511920170033-f8396924c348"},
+{name:"Cappuccino",price:9000,img:"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085"},
+{name:"Mocha",price:9500,img:"https://images.unsplash.com/photo-1527169402691-a2c4c7c01a04"},
+{name:"Caramel Latte",price:10000,img:"https://images.unsplash.com/photo-1523942839745-7848d9e8c1f8"},
+{name:"Iced Coffee",price:8500,img:"https://images.unsplash.com/photo-1464306076886-da185f6a72e1"},
+{name:"Milkshake",price:9500,img:"https://images.unsplash.com/photo-1497534446932-c925b458314e"},
+{name:"Smoothie",price:10000,img:"https://images.unsplash.com/photo-1505252585461-04db1eb84625"},
+{name:"Cheesecake",price:12000,img:"https://images.unsplash.com/photo-1505253716362-afaea1d3d1af"},
+{name:"Chocolate Cake",price:11000,img:"https://images.unsplash.com/photo-1578985545062-69928b1d9587"},
+{name:"Donut",price:6000,img:"https://images.unsplash.com/photo-1509440159596-0249088772ff"},
+{name:"Croissant",price:7000,img:"https://images.unsplash.com/photo-1509440159596-0249088772ff"},
+{name:"Cupcake",price:6500,img:"https://images.unsplash.com/photo-1519864600265-abb23847ef2c"},
+{name:"Sandwich",price:12000,img:"https://images.unsplash.com/photo-1553909489-cd47e0907980"},
+{name:"Burger",price:15000,img:"https://images.unsplash.com/photo-1550547660-d9450f859349"},
+{name:"Fries",price:8000,img:"https://images.unsplash.com/photo-1541592106381-b31e9677c0e5"},
+{name:"Pizza Slice",price:13000,img:"https://images.unsplash.com/photo-1548365328-9f547fb0953a"}
+];
+
+/* STORAGE */
+let cart=JSON.parse(localStorage.getItem("cart"))||[];
+
+/* DOM */
+let productsDiv=document.getElementById("products");
+let cartItems=document.getElementById("cartItems");
+let totalBox=document.getElementById("total");
+let search=document.getElementById("search");
+
+/* RENDER */
+function render(list){
+ let html="";
+ list.forEach((p,i)=>{
+ html+=`
+ <div class="card">
+  <img src="${p.img}">
+  <h3>${p.name}</h3>
+  <p>₮${p.price}</p>
+  <button onclick="addCart(${i})">🛒 Add</button>
+ </div>`;
+ });
+ productsDiv.innerHTML=html;
+}
+
+/* CART */
+function addCart(i){
+ cart.push(products[i]);
+ save();
+}
+
+function updateCart(){
+ let html="",total=0;
+ cart.forEach((c)=>{
+ total+=c.price;
+ html+=`<li>${c.name} - ₮${c.price}</li>`;
+ });
+ cartItems.innerHTML=html;
+ totalBox.innerText="Total: ₮"+total;
+}
+
+/* SAVE */
+function save(){
+ localStorage.setItem("cart",JSON.stringify(cart));
+ updateCart();
+}
+
+/* CHECKOUT */
+function checkout(){
+ if(cart.length===0)return;
+ alert("Захиалга амжилттай!");
+ cart=[];
+ save();
+}
+
+/* SEARCH */
+search.oninput=function(){
+ let val=this.value.toLowerCase();
+ render(products.filter(p=>p.name.toLowerCase().includes(val)));
+};
+
+/* INIT */
+render(products);
+updateCart();
+
+</script>
+
+</body>
+</html>
